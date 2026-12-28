@@ -1,0 +1,4 @@
+[mod]
+id = "example:discord-gate"
+version = "0.1.0"
+permissions = ["bus", "commands", "storage", "players"]
