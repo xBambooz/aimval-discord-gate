@@ -1,13 +1,5 @@
 #!/usr/bin/env node
-/**
- * Companion Discord guild membership verifier bridge for example:discord-gate.
- *
- * Boundary note: aimval:core@0.1.0 runs server mods inside a networkless
- * wasm32-wasip2 sandbox with no outbound HTTP or pre-connect kick API.
- * This bridge runs alongside the server process, checks Discord guild
- * membership via the Discord Bot REST API, and emits av_discord_allow /
- * av_discord_revoke commands to the server console.
- */
+// WASM server mods have no outbound HTTP or pre-connect kick API; this bridge runs outside the sandbox.
 
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
@@ -99,10 +91,6 @@ export async function checkGuildMember({
   throw new Error(`Discord API returned HTTP ${response.status}`);
 }
 
-/**
- * Evaluate a single (playerKey, discordUserId) pair and emit the matching
- * server console command.
- */
 export async function syncMember({
   playerKey,
   discordUserId,
