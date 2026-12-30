@@ -68,3 +68,22 @@ test('command builders reject malformed identifiers', () => {
   assert.throws(() => buildAllowCommand('42', 'not-a-snowflake'));
   assert.throws(() => buildRevokeCommand('bad target'));
 });
+
+test('Discord outages and rate limits never emit a membership command', async () => {
+  const sent = [];
+  const request = {
+    playerKey: '42', discordUserId: USER_ID, guildId: GUILD_ID,
+    botToken: 'test-token', sendCommand: cmd => sent.push(cmd),
+  };
+  await assert.rejects(syncMember({
+    ...request,
+    fetcher: async () => new Response(JSON.stringify({retry_after: 2.5}), {status: 429}),
+  }), {status: 429, retryAfterSeconds: 2.5});
+  await assert.rejects(syncMember({
+    ...request, fetcher: async () => new Response('', {status: 503}),
+  }), /HTTP 503/);
+  await assert.rejects(syncMember({
+    ...request, fetcher: async () => { throw new Error('offline'); },
+  }), /offline/);
+  assert.deepEqual(sent, []);
+});
